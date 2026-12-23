@@ -1,0 +1,1941 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hill Cipher Module — Encryption &amp; Decryption</title>
+    <meta
+      name="description"
+      content="Interactive Hill Cipher (2×2 up to 6×6) encryption, decryption, and key matrix validation module for Cyber Security."
+    />
+    <meta property="og:title" content="Hill Cipher Module — Encryption & Decryption" />
+    <meta
+      property="og:description"
+      content="Interactive Hill Cipher (2×2 up to 6×6) encryption, decryption, and key matrix validation module for Cyber Security."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+/* ==========================================================================
+   Hill Cipher Module — Yellow & Grey Theme Stylesheet
+   ========================================================================== */
+
+:root {
+  --color-primary: #F4C430;
+  --color-primary-hover: #E5B41F;
+  --color-primary-active: #D4A414;
+  --color-secondary: #333333;
+  --color-bg: #F2F2F2;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #FAFAFA;
+  --color-text: #292929;
+  --color-text-muted: #595959;
+  --color-border: #DEDEDE;
+  --color-border-strong: #C4C4C4;
+
+  --color-valid-bg: #ECFDF3;
+  --color-valid-border: #86EFAC;
+  --color-valid-text: #14532D;
+
+  --color-error-bg: #FEF2F2;
+  --color-error-border: #FCA5A5;
+  --color-error-text: #7F1D1D;
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-sm: 8px;
+
+  --shadow-card: 0 4px 18px rgba(41, 41, 41, 0.06);
+  --shadow-btn: 0 2px 6px rgba(41, 41, 41, 0.1);
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ==========================================================================
+   1. Top Header Bar
+   ========================================================================== */
+
+.site-header {
+  background-color: var(--color-secondary);
+  color: #FFFFFF;
+  border-bottom: 3px solid var(--color-primary);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 68px;
+}
+
+.brand-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-link {
+  color: #E5E5E5;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.header-actions {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   2. Intro Section
+   ========================================================================== */
+
+.main-content {
+  flex: 1;
+  padding: 32px 0 48px;
+}
+
+.intro-section {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+
+.intro-text {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.kicker {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.page-title {
+  margin: 0 0 12px;
+  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-secondary);
+  text-wrap: balance;
+}
+
+.intro-description {
+  margin: 0;
+  color: var(--color-text);
+  max-width: 66ch;
+}
+
+.formula-inline {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background-color: var(--color-bg);
+  color: var(--color-secondary);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.formula-card {
+  background-color: var(--color-secondary);
+  color: #FFFFFF;
+  border-radius: var(--radius-card);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-subtitle {
+  margin: 0 0 14px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.rule-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rule-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.rule-row dt {
+  font-size: 0.8125rem;
+  color: #D4D4D4;
+  font-weight: 500;
+}
+
+.rule-row dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #FFFFFF;
+  text-align: right;
+}
+
+/* ==========================================================================
+   3. Workspace Grid & Cards
+   ========================================================================== */
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.25fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.cipher-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.key-card {
+  position: sticky;
+  top: 92px;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  margin: 0 0 4px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.card-helper {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   4. N×N Key Matrix Inputs & Visual Representation
+   ========================================================================== */
+
+.matrix-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  justify-items: start;
+  margin-bottom: 20px;
+}
+
+.matrix-bracket-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 10px;
+  max-width: 100%;
+  padding: 14px 12px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.matrix-bracket {
+  width: 8px;
+  border-top: 2.5px solid var(--color-secondary);
+  border-bottom: 2.5px solid var(--color-secondary);
+}
+
+.matrix-bracket-left {
+  border-left: 2.5px solid var(--color-secondary);
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.matrix-bracket-right {
+  border-right: 2.5px solid var(--color-secondary);
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 64px));
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.matrix-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.matrix-input {
+  width: 100%;
+  height: 46px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.matrix-input {
+  min-width: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.matrix-input::-webkit-outer-spin-button,
+.matrix-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.matrix-input:hover {
+  border-color: var(--color-secondary);
+}
+
+.matrix-input:focus-visible {
+  outline: none;
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(244, 196, 48, 0.45);
+}
+
+.matrix-input.input-invalid {
+  border-color: #DC2626;
+  background-color: #FEF2F2;
+}
+
+.matrix-preview-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preview-caption {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.visual-matrix {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 4px 6px;
+  padding: 8px 10px;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--color-secondary);
+  border-right: 2px solid var(--color-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+  text-align: center;
+}
+
+/* Larger matrices: tighter cells so everything still fits */
+
+.key-card[data-size="5"] .matrix-input,
+.key-card[data-size="6"] .matrix-input {
+  height: 40px;
+  padding: 4px;
+  font-size: 1rem;
+}
+
+.key-card[data-size="5"] .matrix-grid,
+.key-card[data-size="6"] .matrix-grid {
+  gap: 8px;
+}
+
+.key-card[data-size="5"] .visual-matrix,
+.key-card[data-size="6"] .visual-matrix {
+  font-size: 0.8125rem;
+  gap: 4px 4px;
+  padding: 8px 8px;
+}
+
+/* Matrix size selector */
+
+.size-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.size-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.size-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.size-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.size-btn:hover {
+  border-color: var(--color-secondary);
+}
+
+.size-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(244, 196, 48, 0.45);
+}
+
+.size-btn[aria-checked="true"] {
+  background-color: var(--color-primary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+}
+
+/* Matrix Algebraic Metrics */
+
+.matrix-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.metric-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.metric-label {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.metric-value {
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+/* ==========================================================================
+   5. Status & Feedback Banners
+   ========================================================================== */
+
+.status-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.status-valid {
+  background-color: var(--color-valid-bg);
+  border-color: var(--color-valid-border);
+  color: var(--color-valid-text);
+}
+
+.status-invalid {
+  background-color: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  color: var(--color-error-text);
+}
+
+.status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.status-valid .status-icon {
+  background-color: #16A34A;
+  color: #FFFFFF;
+}
+
+.status-invalid .status-icon {
+  background-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.status-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.status-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.status-detail {
+  margin: 0;
+  font-size: 0.84375rem;
+  line-height: 1.45;
+}
+
+.inline-feedback {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.feedback-success {
+  background-color: var(--color-valid-bg);
+  border-color: var(--color-valid-border);
+  color: var(--color-valid-text);
+}
+
+.feedback-error {
+  background-color: var(--color-error-bg);
+  border-color: var(--color-error-border);
+  color: var(--color-error-text);
+}
+
+/* ==========================================================================
+   6. Form Fields, Textareas & Buttons
+   ========================================================================== */
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.field-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.field-meta {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.text-input,
+.text-output {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--color-border-strong);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  resize: vertical;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.text-input.mono,
+.text-output.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.text-input {
+  background-color: var(--color-surface);
+}
+
+.text-input:hover {
+  border-color: var(--color-secondary);
+}
+
+.text-input:focus-visible {
+  outline: none;
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(244, 196, 48, 0.45);
+}
+
+.text-output {
+  background-color: var(--color-bg);
+  border-color: var(--color-border);
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.text-output:focus-visible {
+  outline: none;
+  border-color: var(--color-secondary);
+}
+
+.action-row {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.output-section {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trace-text {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  min-height: 1.2em;
+  word-break: break-word;
+}
+
+/* Buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  border-radius: var(--radius-control);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(244, 196, 48, 0.65);
+  outline-offset: 2px;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  border-color: #D8A917;
+  padding: 12px 28px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-btn);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 4px 12px rgba(41, 41, 41, 0.14);
+}
+
+.btn-primary:active {
+  background-color: var(--color-primary-active);
+}
+
+.btn-secondary {
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  padding: 9px 18px;
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-outline {
+  background-color: var(--color-surface);
+  color: var(--color-secondary);
+  border-color: var(--color-border-strong);
+  font-weight: 600;
+}
+
+.btn-outline:hover {
+  background-color: var(--color-bg);
+  border-color: var(--color-secondary);
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  min-height: 36px;
+  font-size: 0.8125rem;
+}
+
+.btn-xs {
+  padding: 6px 14px;
+  min-height: 34px;
+  font-size: 0.8125rem;
+}
+
+.btn-copied {
+  background-color: var(--color-valid-bg);
+  border-color: var(--color-valid-border);
+  color: var(--color-valid-text);
+}
+
+/* ==========================================================================
+   7. Footer
+   ========================================================================== */
+
+.site-footer {
+  background-color: var(--color-secondary);
+  color: #D4D4D4;
+  padding: 18px 0;
+  font-size: 0.8125rem;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   8. Responsive Breakpoints (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 980px) {
+  .intro-section,
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .key-card {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .header-nav {
+    display: none;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  .card,
+  .intro-text,
+  .formula-card {
+    padding: 20px;
+  }
+
+  .matrix-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .matrix-input {
+    height: 40px;
+    padding: 2px;
+    font-size: 0.9375rem;
+  }
+
+  .matrix-grid,
+  .key-card[data-size="5"] .matrix-grid,
+  .key-card[data-size="6"] .matrix-grid {
+    gap: 6px;
+  }
+
+  .matrix-bracket-wrap {
+    gap: 6px;
+    padding: 12px 8px;
+  }
+
+  .key-card[data-size="5"] .matrix-input,
+  .key-card[data-size="6"] .matrix-input {
+    height: 36px;
+    font-size: 0.8125rem;
+  }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <!-- 1. Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-title">HILL CIPHER MODULE</a>
+
+        <nav class="header-nav" aria-label="Module sections">
+          <a href="#overview" class="nav-link">Overview</a>
+          <a href="#key-matrix-section" class="nav-link">Key Matrix</a>
+          <a href="#encryption-section" class="nav-link">Encrypt</a>
+          <a href="#decryption-section" class="nav-link">Decrypt</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="clear-all-btn" class="btn btn-secondary">
+            Clear All
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="main-content">
+      <div class="container">
+        <!-- 2. Short Introduction Explaining Hill Cipher -->
+        <section id="overview" class="intro-section" aria-labelledby="intro-heading">
+          <div class="intro-text">
+            <p class="kicker">Classical Polygraphic Cryptography · Modulo 26</p>
+            <h1 id="intro-heading" class="page-title"><span class="n-size">4×4</span> Hill Cipher Workbench</h1>
+            <p class="intro-description">
+              Invented by mathematician Lester S. Hill in 1929, the Hill Cipher uses linear
+              algebra over modular arithmetic (A = 0 through Z = 25) to encrypt blocks of letters
+              simultaneously. Encryption processes blocks of <span class="n-num">4</span> letters at once and computes
+              <code class="formula-inline">C = K × P (mod 26)</code>, while decryption multiplies
+              ciphertext vectors by the modular inverse matrix
+              <code class="formula-inline">P = K⁻¹ × C (mod 26)</code>.
+            </p>
+          </div>
+          <aside class="formula-card" aria-label="Hill Cipher formulas">
+            <h2 class="card-subtitle">Alphabet &amp; Matrix Rules</h2>
+            <dl class="rule-list">
+              <div class="rule-row">
+                <dt>Mapping</dt>
+                <dd class="mono">A = 0, B = 1, …, Z = 25</dd>
+              </div>
+              <div class="rule-row">
+                <dt>Determinant</dt>
+                <dd class="mono">det(K) by cofactor expansion (<span class="n-size">4×4</span>)</dd>
+              </div>
+              <div class="rule-row">
+                <dt>Invertibility</dt>
+                <dd class="mono">gcd(det(K), 26) = 1</dd>
+              </div>
+              <div class="rule-row">
+                <dt>Padding</dt>
+                <dd class="mono">Appends 'X' to fill a block of <span class="n-num">4</span></dd>
+              </div>
+            </dl>
+          </aside>
+        </section>
+
+        <!-- Primary Workspace Grid -->
+        <div class="workspace-grid">
+          <!-- Left Column: 4. N×N Key Matrix Section & 10. Key Matrix Validation Status -->
+          <section
+            id="key-matrix-section"
+            class="card key-card"
+            data-size="4"
+            aria-labelledby="key-matrix-heading"
+          >
+            <div class="card-header">
+              <div>
+                <h2 id="key-matrix-heading" class="card-title"><span class="n-size">4×4</span> Key Matrix (K)</h2>
+                <p class="card-helper">Enter integer values from 0 to 25 for each of the <span id="n-entries">16</span> entries.</p>
+              </div>
+              <button type="button" id="sample-key-btn" class="btn btn-outline btn-sm">
+                Load Sample
+              </button>
+            </div>
+
+
+            <!-- Matrix size selector -->
+            <div class="size-picker">
+              <span id="size-picker-label" class="size-label">Matrix size</span>
+              <div class="size-options" role="radiogroup" aria-labelledby="size-picker-label">
+                <button type="button" class="size-btn" role="radio" aria-checked="false" data-size="2">2×2</button><button type="button" class="size-btn" role="radio" aria-checked="false" data-size="3">3×3</button><button type="button" class="size-btn" role="radio" aria-checked="true" data-size="4">4×4</button><button type="button" class="size-btn" role="radio" aria-checked="false" data-size="5">5×5</button><button type="button" class="size-btn" role="radio" aria-checked="false" data-size="6">6×6</button>
+              </div>
+            </div>
+
+            <!-- Visual N×N Matrix Input Grid -->
+            <div class="matrix-layout">
+              <div class="matrix-bracket-wrap" role="group" aria-label="2 by 2 Key Matrix Inputs">
+                <span class="matrix-bracket matrix-bracket-left" aria-hidden="true"></span>
+                <div id="matrix-grid" class="matrix-grid"></div>
+                <span class="matrix-bracket matrix-bracket-right" aria-hidden="true"></span>
+              </div>
+
+              <!-- Visual Matrix Preview & Inverse Preview -->
+              <div class="matrix-preview-panel">
+                <div class="preview-block">
+                  <span class="preview-caption">Active Matrix K</span>
+                  <div id="visual-key-matrix" class="visual-matrix mono" aria-live="polite"></div>
+                </div>
+                <div class="preview-block">
+                  <span class="preview-caption">Inverse K⁻¹ (mod 26)</span>
+                  <div id="visual-inverse-matrix" class="visual-matrix mono" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Algebraic Metrics -->
+            <div class="matrix-metrics" aria-label="Matrix algebraic properties">
+              <div class="metric-item">
+                <span class="metric-label">det(K)</span>
+                <span id="det-raw-value" class="metric-value mono">9</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">det(K) mod 26</span>
+                <span id="det-mod-value" class="metric-value mono">9</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">gcd(det, 26)</span>
+                <span id="gcd-value" class="metric-value mono">1</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">det⁻¹ mod 26</span>
+                <span id="det-inv-value" class="metric-value mono">3</span>
+              </div>
+            </div>
+
+            <!-- 10. Key Matrix Validation Status -->
+            <div
+              id="matrix-status-box"
+              class="status-banner status-valid"
+              role="status"
+              aria-live="polite"
+            >
+              <span id="matrix-status-icon" class="status-icon" aria-hidden="true">✓</span>
+              <div class="status-body">
+                <strong id="matrix-status-title" class="status-title">Valid Key Matrix</strong>
+                <p id="matrix-status-message" class="status-detail">
+                  gcd(9, 26) = 1. Key matrix is invertible modulo 26 and ready for encryption and
+                  decryption.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column: Encryption & Decryption Modules -->
+          <div class="cipher-column">
+            <!-- 3. Plaintext Encryption + 5. Encrypt Button + 6. Ciphertext Output -->
+            <section
+              id="encryption-section"
+              class="card cipher-card"
+              aria-labelledby="encryption-heading"
+            >
+              <div class="card-header">
+                <div>
+                  <h2 id="encryption-heading" class="card-title">Encryption</h2>
+                  <p class="card-helper">
+                    Lowercase letters are converted to uppercase. Non-alphabetic characters (spaces,
+                    numbers, symbols) are automatically removed, and the text is padded with
+                    <strong>X</strong> until its length is a multiple of <span class="n-num">4</span>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="label-row">
+                  <label for="plaintext-input" class="field-label">Enter Plaintext</label>
+                  <span id="plaintext-meta" class="field-meta mono">0 letters</span>
+                </div>
+                <textarea
+                  id="plaintext-input"
+                  class="text-input"
+                  rows="3"
+                  placeholder="Example: HELP or Attack at dawn"
+                  spellcheck="false"
+                ></textarea>
+              </div>
+
+              <div class="action-row">
+                <button type="button" id="encrypt-btn" class="btn btn-primary">
+                  ENCRYPT
+                </button>
+              </div>
+
+              <div id="encrypt-feedback" class="inline-feedback hidden" role="status" aria-live="polite"></div>
+
+              <!-- 6. Ciphertext Output Section -->
+              <div class="output-section">
+                <div class="label-row">
+                  <label for="ciphertext-output" class="field-label">Encrypted Ciphertext</label>
+                  <button
+                    type="button"
+                    id="copy-ciphertext-btn"
+                    class="btn btn-outline btn-xs"
+                    aria-label="Copy encrypted ciphertext"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <textarea
+                  id="ciphertext-output"
+                  class="text-output mono"
+                  rows="2"
+                  readonly
+                  placeholder="Ciphertext output will appear here..."
+                ></textarea>
+                <p id="encrypt-trace" class="trace-text mono"></p>
+              </div>
+            </section>
+
+            <!-- 7. Ciphertext Decryption + 8. Decrypt Button + 9. Original Plaintext Output -->
+            <section
+              id="decryption-section"
+              class="card cipher-card"
+              aria-labelledby="decryption-heading"
+            >
+              <div class="card-header">
+                <div>
+                  <h2 id="decryption-heading" class="card-title">Decryption</h2>
+                  <p class="card-helper">
+                    Enter ciphertext whose length is a multiple of <span class="n-num">4</span> alphabetic letters (A–Z).
+                    Non-alphabetic characters are stripped and text is uppercased before decryption.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="use-encrypted-btn"
+                  class="btn btn-outline btn-sm"
+                  title="Copy the encrypted output into the ciphertext input"
+                >
+                  Use Encrypted Output
+                </button>
+              </div>
+
+              <div class="field-group">
+                <div class="label-row">
+                  <label for="ciphertext-input" class="field-label">Enter Ciphertext</label>
+                  <span id="ciphertext-meta" class="field-meta mono">0 letters</span>
+                </div>
+                <textarea
+                  id="ciphertext-input"
+                  class="text-input mono"
+                  rows="3"
+                  placeholder="Example: ZNJC"
+                  spellcheck="false"
+                ></textarea>
+              </div>
+
+              <div class="action-row">
+                <button type="button" id="decrypt-btn" class="btn btn-primary">
+                  DECRYPT
+                </button>
+              </div>
+
+              <div id="decrypt-feedback" class="inline-feedback hidden" role="status" aria-live="polite"></div>
+
+              <!-- 9. Original Plaintext Output Section -->
+              <div class="output-section">
+                <div class="label-row">
+                  <label for="plaintext-output" class="field-label">Decrypted Plaintext</label>
+                  <button
+                    type="button"
+                    id="copy-plaintext-btn"
+                    class="btn btn-outline btn-xs"
+                    aria-label="Copy decrypted plaintext"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <textarea
+                  id="plaintext-output"
+                  class="text-output mono"
+                  rows="2"
+                  readonly
+                  placeholder="Decrypted plaintext will appear here..."
+                ></textarea>
+                <p id="decrypt-trace" class="trace-text mono"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Hill Cipher Module · <span class="n-size">4×4</span> Modulo 26 Cryptography</span>
+        <span>A = 0 … Z = 25 · Client-Side Computation</span>
+      </div>
+    </footer>
+  <script>
+/**
+ * Hill Cipher Encryption & Decryption Module (N×N Matrix, N = 2 to 6, Modulo 26)
+ * Implements key matrix validation, modular inverse calculation,
+ * encryption (C = K * P mod 26), decryption (P = K^-1 * C mod 26),
+ * clipboard copy, and interactive validation feedback.
+ */
+
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------------
+  // DOM Element References
+  // ---------------------------------------------------------------------------
+  // Matrix size: the key is an N x N matrix. N is chosen by the user (2 to 6).
+  const MIN_N = 2;
+  const MAX_N = 6;
+  let N = 4;
+  const matrixGrid = document.getElementById("matrix-grid");
+  const keyCard = document.getElementById("key-matrix-section");
+  const sizeButtons = Array.from(document.querySelectorAll(".size-btn"));
+  let matrixInputs = [];
+
+  const visualKeyMatrix = document.getElementById("visual-key-matrix");
+  const visualInverseMatrix = document.getElementById("visual-inverse-matrix");
+  const detRawValue = document.getElementById("det-raw-value");
+  const detModValue = document.getElementById("det-mod-value");
+  const gcdValue = document.getElementById("gcd-value");
+  const detInvValue = document.getElementById("det-inv-value");
+
+  const matrixStatusBox = document.getElementById("matrix-status-box");
+  const matrixStatusIcon = document.getElementById("matrix-status-icon");
+  const matrixStatusTitle = document.getElementById("matrix-status-title");
+  const matrixStatusMessage = document.getElementById("matrix-status-message");
+
+  const plaintextInput = document.getElementById("plaintext-input");
+  const plaintextMeta = document.getElementById("plaintext-meta");
+  const encryptBtn = document.getElementById("encrypt-btn");
+  const encryptFeedback = document.getElementById("encrypt-feedback");
+  const ciphertextOutput = document.getElementById("ciphertext-output");
+  const copyCiphertextBtn = document.getElementById("copy-ciphertext-btn");
+  const encryptTrace = document.getElementById("encrypt-trace");
+
+  const ciphertextInput = document.getElementById("ciphertext-input");
+  const ciphertextMeta = document.getElementById("ciphertext-meta");
+  const decryptBtn = document.getElementById("decrypt-btn");
+  const decryptFeedback = document.getElementById("decrypt-feedback");
+  const plaintextOutput = document.getElementById("plaintext-output");
+  const copyPlaintextBtn = document.getElementById("copy-plaintext-btn");
+  const decryptTrace = document.getElementById("decrypt-trace");
+
+  const sampleKeyBtn = document.getElementById("sample-key-btn");
+  const useEncryptedBtn = document.getElementById("use-encrypted-btn");
+  const clearAllBtn = document.getElementById("clear-all-btn");
+
+  // Sample plaintexts used by the "Load Sample" button
+  const SAMPLE_TEXTS = ["HELP", "SECURITY", "CYBER"];
+  let sampleIndex = 0;
+
+  // Well-known default keys for small sizes (row by row)
+  const DEFAULT_KEYS = {
+    2: [3, 3, 2, 5],
+    3: [6, 24, 1, 13, 16, 10, 20, 17, 15],
+  };
+
+  // ---------------------------------------------------------------------------
+  // Modular Arithmetic Helpers
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Normalizes any integer n into the canonical residue class [0, 25].
+   * JavaScript's % operator can return negative values for negative inputs.
+   */
+  function mod26(n) {
+    return ((n % 26) + 26) % 26;
+  }
+
+  /**
+   * Computes Greatest Common Divisor using the Euclidean algorithm.
+   */
+  function gcd(a, b) {
+    let x = Math.abs(a);
+    let y = Math.abs(b);
+    while (y !== 0) {
+      const temp = y;
+      y = x % y;
+      x = temp;
+    }
+    return x;
+  }
+
+  /**
+   * Finds the modular multiplicative inverse of `a` modulo 26, if one exists.
+   * Returns an integer x in [1, 25] such that (a * x) mod 26 === 1, or null.
+   */
+  function modInverse26(a) {
+    const residue = mod26(a);
+    for (let x = 1; x < 26; x++) {
+      if ((residue * x) % 26 === 1) {
+        return x;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Converts an uppercase letter A-Z to 0-25.
+   */
+  function charToNum(ch) {
+    return ch.charCodeAt(0) - 65;
+  }
+
+  /**
+   * Converts an integer 0-25 to an uppercase letter A-Z.
+   */
+  function numToChar(num) {
+    return String.fromCharCode(mod26(num) + 65);
+  }
+
+  /**
+   * Strips all non-alphabetic characters and converts text to uppercase A-Z.
+   */
+  function sanitizeAlpha(text) {
+    return text.toUpperCase().replace(/[^A-Z]/g, "");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Matrix Size Handling
+  // ---------------------------------------------------------------------------
+
+  /** Small deterministic PRNG so default keys are the same on every load. */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /** Builds a random N x N key (flat, row-major) that is invertible mod 26. */
+  function randomValidKey(n, rng) {
+    for (let attempt = 0; attempt < 20000; attempt++) {
+      const key = Array.from({ length: n * n }, () => Math.floor(rng() * 26));
+      const rows = Array.from({ length: n }, (_, r) => key.slice(r * n, r * n + n));
+      if (gcd(mod26(determinant(rows)), 26) === 1) return key;
+    }
+    // Fallback: identity matrix is always invertible
+    return Array.from({ length: n * n }, (_, i) => (i % (n + 1) === 0 ? 1 : 0));
+  }
+
+  function defaultKeyFor(n) {
+    return DEFAULT_KEYS[n] || randomValidKey(n, mulberry32(n * 7919));
+  }
+
+  /** Creates the N x N grid of number inputs. */
+  function buildMatrixGrid() {
+    matrixGrid.innerHTML = "";
+    matrixInputs = [];
+    for (let r = 1; r <= N; r++) {
+      for (let c = 1; c <= N; c++) {
+        const cell = document.createElement("div");
+        cell.className = "matrix-cell";
+
+        const label = document.createElement("label");
+        label.className = "matrix-label";
+        label.htmlFor = `k${r}-${c}`;
+        label.textContent = `K${r}${c}`;
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.id = `k${r}-${c}`;
+        input.className = "matrix-input";
+        input.min = "0";
+        input.max = "25";
+        input.step = "1";
+        input.inputMode = "numeric";
+        input.setAttribute("aria-describedby", "matrix-status-box");
+
+        cell.appendChild(label);
+        cell.appendChild(input);
+        matrixGrid.appendChild(cell);
+        matrixInputs.push(input);
+      }
+    }
+  }
+
+  function setKeyValues(flat) {
+    matrixInputs.forEach((input, i) => {
+      input.value = String(flat[i]);
+      input.classList.remove("input-invalid");
+    });
+  }
+
+  /** Updates every piece of text that mentions the matrix size. */
+  function updateSizeLabels() {
+    document.querySelectorAll(".n-size").forEach((el) => {
+      el.textContent = `${N}×${N}`;
+    });
+    document.querySelectorAll(".n-num").forEach((el) => {
+      el.textContent = String(N);
+    });
+    document.getElementById("n-entries").textContent = String(N * N);
+
+    document.documentElement.style.setProperty("--n", String(N));
+    keyCard.setAttribute("data-size", String(N));
+    sizeButtons.forEach((btn) => {
+      btn.setAttribute("aria-checked", String(Number(btn.dataset.size) === N));
+    });
+    document.title = `Hill Cipher Module — ${N}×${N} Encryption & Decryption`;
+  }
+
+  /** Switches to a new matrix size and loads a valid default key for it. */
+  function setMatrixSize(n) {
+    if (n < MIN_N || n > MAX_N) return;
+    N = n;
+    buildMatrixGrid();
+    setKeyValues(defaultKeyFor(N));
+    updateSizeLabels();
+
+    // The old outputs belong to the old key, so clear them.
+    ciphertextOutput.value = "";
+    plaintextOutput.value = "";
+    encryptTrace.textContent = "";
+    decryptTrace.textContent = "";
+    clearInlineFeedback(encryptFeedback);
+    clearInlineFeedback(decryptFeedback);
+
+    updateMatrixUI();
+    updateTextMeta(plaintextInput, plaintextMeta, true);
+    updateTextMeta(ciphertextInput, ciphertextMeta, false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Key Matrix Validation & Inverse Computation
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Exact integer determinant of a square matrix (array of rows)
+   * using Laplace (cofactor) expansion along the first row.
+   */
+  function determinant(m) {
+    const n = m.length;
+    if (n === 1) return m[0][0];
+    let total = 0;
+    for (let j = 0; j < n; j++) {
+      if (m[0][j] === 0) continue;
+      const minor = m.slice(1).map((row) => row.filter((_, c) => c !== j));
+      total += (j % 2 === 0 ? 1 : -1) * m[0][j] * determinant(minor);
+    }
+    return total;
+  }
+
+  /**
+   * Adjugate matrix (transpose of the cofactor matrix), exact integers.
+   * K^-1 = det(K)^-1 * adj(K)  (mod 26)
+   */
+  function adjugate(m) {
+    const n = m.length;
+    const adj = Array.from({ length: n }, () => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const minor = m
+          .filter((_, r) => r !== i)
+          .map((row) => row.filter((_, c) => c !== j));
+        const sign = (i + j) % 2 === 0 ? 1 : -1;
+        adj[j][i] = sign * determinant(minor);
+      }
+    }
+    return adj;
+  }
+
+  function toRows(flat) {
+    return Array.from({ length: N }, (_, r) => flat.slice(r * N, r * N + N));
+  }
+
+  /**
+   * Reads, validates, and analyzes the N×N key matrix from the input fields.
+   * Returns an object describing validity, determinant, inverse matrix, and reason.
+   * `matrix` and `inverseMatrix` are flat row-major arrays of N*N numbers.
+   */
+  function evaluateKeyMatrix() {
+    const parsedValues = [];
+    let hasFormatError = false;
+
+    matrixInputs.forEach((input) => {
+      const raw = input.value.trim();
+      if (raw === "" || !/^-?\d+$/.test(raw)) {
+        input.classList.add("input-invalid");
+        hasFormatError = true;
+        parsedValues.push(null);
+        return;
+      }
+
+      const num = Number(raw);
+      if (!Number.isInteger(num) || num < 0 || num > 25) {
+        input.classList.add("input-invalid");
+        hasFormatError = true;
+        parsedValues.push(num);
+        return;
+      }
+
+      input.classList.remove("input-invalid");
+      parsedValues.push(num);
+    });
+
+    const empty = {
+      rawDet: null,
+      detMod: null,
+      gcdVal: null,
+      detInv: null,
+      inverseMatrix: null,
+    };
+
+    if (hasFormatError) {
+      return {
+        isValid: false,
+        reason: `All ${N * N} key matrix entries (K11 … K${N}${N}) must be integers between 0 and 25.`,
+        matrix: parsedValues,
+        ...empty,
+      };
+    }
+
+    const rows = toRows(parsedValues);
+    const rawDet = determinant(rows);
+    const detMod = mod26(rawDet);
+    const gcdVal = gcd(detMod, 26);
+
+    if (gcdVal !== 1) {
+      return {
+        isValid: false,
+        reason: `Determinant mod 26 is ${detMod} and gcd(${detMod}, 26) = ${gcdVal} ≠ 1. Change some entries so det(K) is coprime to 26 (not even and not divisible by 13).`,
+        matrix: parsedValues,
+        ...empty,
+        rawDet,
+        detMod,
+        gcdVal,
+      };
+    }
+
+    const detInv = modInverse26(detMod);
+    const adj = adjugate(rows);
+    const inverseMatrix = adj.flat().map((v) => mod26(detInv * v));
+
+    return {
+      isValid: true,
+      reason: `gcd(${detMod}, 26) = 1. Key matrix is invertible modulo 26 and ready for encryption and decryption.`,
+      matrix: parsedValues,
+      rawDet,
+      detMod,
+      gcdVal,
+      detInv,
+      inverseMatrix,
+    };
+  }
+
+  /**
+   * Renders matrix visual preview, algebraic metrics, and validation banner.
+   */
+  function updateMatrixUI() {
+    const state = evaluateKeyMatrix();
+    const dashes = Array.from({ length: N * N }, () => "<span>–</span>").join("");
+
+    // Update active matrix display
+    const displayCells = state.matrix.map((val) =>
+      val === null || Number.isNaN(val) ? "–" : String(val)
+    );
+    visualKeyMatrix.innerHTML = displayCells.map((v) => `<span>${v}</span>`).join("");
+
+    if (state.isValid && state.inverseMatrix) {
+      visualInverseMatrix.innerHTML = state.inverseMatrix
+        .map((v) => `<span>${v}</span>`)
+        .join("");
+      detRawValue.textContent = String(state.rawDet);
+      detModValue.textContent = String(state.detMod);
+      gcdValue.textContent = String(state.gcdVal);
+      detInvValue.textContent = String(state.detInv);
+
+      matrixStatusBox.classList.remove("status-invalid");
+      matrixStatusBox.classList.add("status-valid");
+      matrixStatusIcon.textContent = "✓";
+      matrixStatusTitle.textContent = "Valid Key Matrix";
+      matrixStatusMessage.textContent = state.reason;
+    } else {
+      visualInverseMatrix.innerHTML = dashes;
+      detRawValue.textContent = state.rawDet !== null ? String(state.rawDet) : "–";
+      detModValue.textContent = state.detMod !== null ? String(state.detMod) : "–";
+      gcdValue.textContent = state.gcdVal !== null ? String(state.gcdVal) : "–";
+      detInvValue.textContent = "–";
+
+      matrixStatusBox.classList.remove("status-valid");
+      matrixStatusBox.classList.add("status-invalid");
+      matrixStatusIcon.textContent = "✕";
+      matrixStatusTitle.textContent = "Invalid Key Matrix";
+      matrixStatusMessage.textContent = state.reason;
+    }
+
+    return state;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hill Cipher Core Encryption & Decryption
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Applies an NxN matrix (flat, row-major) to a clean uppercase A-Z string
+   * whose length is a multiple of N, returning { result, steps }.
+   */
+  function transformBlocks(text, matrix) {
+    let output = "";
+    const stepBlocks = [];
+
+    for (let i = 0; i < text.length; i += N) {
+      const block = text.slice(i, i + N);
+      const p = Array.from(block, charToNum);
+      let outBlock = "";
+      for (let r = 0; r < N; r++) {
+        let sum = 0;
+        for (let c = 0; c < N; c++) {
+          sum += matrix[r * N + c] * p[c];
+        }
+        outBlock += numToChar(sum);
+      }
+      output += outBlock;
+      stepBlocks.push(`${block}→${outBlock}`);
+    }
+
+    return { result: output, steps: stepBlocks };
+  }
+
+  function showInlineFeedback(el, type, message) {
+    el.classList.remove("hidden", "feedback-success", "feedback-error");
+    el.classList.add(type === "success" ? "feedback-success" : "feedback-error");
+    el.textContent = message;
+  }
+
+  function clearInlineFeedback(el) {
+    el.classList.add("hidden");
+    el.classList.remove("feedback-success", "feedback-error");
+    el.textContent = "";
+  }
+
+  /**
+   * Encrypts plaintext using C = K * P (mod 26).
+   */
+  function handleEncrypt() {
+    const keyState = updateMatrixUI();
+    if (!keyState.isValid) {
+      showInlineFeedback(
+        encryptFeedback,
+        "error",
+        `Encryption blocked: please enter a valid ${N}×${N} key matrix where gcd(det(K), 26) = 1.`
+      );
+      matrixStatusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
+    const sanitized = sanitizeAlpha(plaintextInput.value);
+    if (sanitized.length === 0) {
+      showInlineFeedback(
+        encryptFeedback,
+        "error",
+        "Please enter at least one alphabetic letter (A–Z) in the plaintext field."
+      );
+      ciphertextOutput.value = "";
+      encryptTrace.textContent = "";
+      return;
+    }
+
+    const padCount = (N - (sanitized.length % N)) % N;
+    const wasPadded = padCount > 0;
+    const preparedText = sanitized + "X".repeat(padCount);
+
+    const { result, steps } = transformBlocks(preparedText, keyState.matrix);
+    ciphertextOutput.value = result;
+
+    const paddingNote = wasPadded
+      ? ` Length ${sanitized.length} is not a multiple of ${N} — padded with ${padCount} 'X' to ${preparedText.length} letters.`
+      : "";
+    showInlineFeedback(
+      encryptFeedback,
+      "success",
+      `Encryption successful! Generated ${result.length} ciphertext letters.${paddingNote}`
+    );
+
+    const previewSteps = steps.slice(0, 6).join("  ");
+    const suffix = steps.length > 6 ? `  … (+${steps.length - 6} more blocks)` : "";
+    encryptTrace.textContent = `Blocks: ${previewSteps}${suffix}`;
+  }
+
+  /**
+   * Decrypts ciphertext using P = K^-1 * C (mod 26).
+   */
+  function handleDecrypt() {
+    const keyState = updateMatrixUI();
+    if (!keyState.isValid) {
+      showInlineFeedback(
+        decryptFeedback,
+        "error",
+        `Decryption blocked: please enter a valid ${N}×${N} key matrix where gcd(det(K), 26) = 1.`
+      );
+      matrixStatusBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
+    const sanitized = sanitizeAlpha(ciphertextInput.value);
+    if (sanitized.length === 0) {
+      showInlineFeedback(
+        decryptFeedback,
+        "error",
+        "Please enter at least one alphabetic letter (A–Z) in the ciphertext field."
+      );
+      plaintextOutput.value = "";
+      decryptTrace.textContent = "";
+      return;
+    }
+
+    if (sanitized.length % N !== 0) {
+      showInlineFeedback(
+        decryptFeedback,
+        "error",
+        `Invalid ciphertext length (${sanitized.length} letters). A ${N}×${N} Hill Cipher requires a multiple of ${N} letters.`
+      );
+      plaintextOutput.value = "";
+      decryptTrace.textContent = "";
+      return;
+    }
+
+    const { result, steps } = transformBlocks(sanitized, keyState.inverseMatrix);
+    plaintextOutput.value = result;
+
+    showInlineFeedback(
+      decryptFeedback,
+      "success",
+      `Decryption successful! Recovered ${result.length} plaintext letters using K⁻¹.`
+    );
+
+    const previewSteps = steps.slice(0, 6).join("  ");
+    const suffix = steps.length > 6 ? `  … (+${steps.length - 6} more blocks)` : "";
+    decryptTrace.textContent = `Blocks: ${previewSteps}${suffix}`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Live Character Counters & Utility Actions
+  // ---------------------------------------------------------------------------
+
+  function updateTextMeta(inputEl, metaEl, isPlaintext) {
+    const clean = sanitizeAlpha(inputEl.value);
+    if (clean.length === 0) {
+      metaEl.textContent = "0 letters";
+      return;
+    }
+    const rem = clean.length % N;
+    if (isPlaintext && rem !== 0) {
+      metaEl.textContent = `${clean.length} letters (+${N - rem} X pad → ${clean.length + N - rem})`;
+    } else if (!isPlaintext && rem !== 0) {
+      metaEl.textContent = `${clean.length} letters (must be a multiple of ${N})`;
+    } else {
+      metaEl.textContent = `${clean.length} letters`;
+    }
+  }
+
+  async function copyToClipboard(text, buttonEl, feedbackEl, label) {
+    if (!text) {
+      showInlineFeedback(feedbackEl, "error", `Nothing to copy — ${label} output is empty.`);
+      return;
+    }
+
+    let copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "absolute";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      document.body.removeChild(temp);
+    }
+
+    if (copied) {
+      const originalText = buttonEl.textContent;
+      buttonEl.textContent = "Copied!";
+      buttonEl.classList.add("btn-copied");
+      window.setTimeout(() => {
+        buttonEl.textContent = originalText;
+        buttonEl.classList.remove("btn-copied");
+      }, 1500);
+    } else {
+      showInlineFeedback(feedbackEl, "error", "Could not copy automatically. Please select and copy manually.");
+    }
+  }
+
+  function handleLoadSample() {
+    const text = SAMPLE_TEXTS[sampleIndex];
+    sampleIndex = (sampleIndex + 1) % SAMPLE_TEXTS.length;
+
+    setKeyValues(randomValidKey(N, Math.random));
+    plaintextInput.value = text;
+
+    updateMatrixUI();
+    updateTextMeta(plaintextInput, plaintextMeta, true);
+    clearInlineFeedback(encryptFeedback);
+  }
+
+  function handleUseEncryptedOutput() {
+    const encrypted = ciphertextOutput.value.trim();
+    if (!encrypted) {
+      showInlineFeedback(
+        decryptFeedback,
+        "error",
+        "No encrypted ciphertext available yet. Encrypt a plaintext first."
+      );
+      return;
+    }
+    ciphertextInput.value = encrypted;
+    updateTextMeta(ciphertextInput, ciphertextMeta, false);
+    clearInlineFeedback(decryptFeedback);
+    ciphertextInput.focus();
+  }
+
+  function handleClearAll() {
+    matrixInputs.forEach((input) => {
+      input.value = "";
+      input.classList.remove("input-invalid");
+    });
+
+    plaintextInput.value = "";
+    ciphertextOutput.value = "";
+    ciphertextInput.value = "";
+    plaintextOutput.value = "";
+
+    encryptTrace.textContent = "";
+    decryptTrace.textContent = "";
+
+    clearInlineFeedback(encryptFeedback);
+    clearInlineFeedback(decryptFeedback);
+
+    updateTextMeta(plaintextInput, plaintextMeta, true);
+    updateTextMeta(ciphertextInput, ciphertextMeta, false);
+    updateMatrixUI();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event Listeners & Initialization
+  // ---------------------------------------------------------------------------
+
+  matrixGrid.addEventListener("input", () => {
+    updateMatrixUI();
+  });
+
+  sizeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setMatrixSize(Number(btn.dataset.size));
+    });
+  });
+
+  plaintextInput.addEventListener("input", () => {
+    updateTextMeta(plaintextInput, plaintextMeta, true);
+  });
+
+  ciphertextInput.addEventListener("input", () => {
+    updateTextMeta(ciphertextInput, ciphertextMeta, false);
+  });
+
+  encryptBtn.addEventListener("click", handleEncrypt);
+  decryptBtn.addEventListener("click", handleDecrypt);
+
+  copyCiphertextBtn.addEventListener("click", () => {
+    copyToClipboard(
+      ciphertextOutput.value,
+      copyCiphertextBtn,
+      encryptFeedback,
+      "ciphertext"
+    );
+  });
+
+  copyPlaintextBtn.addEventListener("click", () => {
+    copyToClipboard(
+      plaintextOutput.value,
+      copyPlaintextBtn,
+      decryptFeedback,
+      "decrypted plaintext"
+    );
+  });
+
+  sampleKeyBtn.addEventListener("click", handleLoadSample);
+  useEncryptedBtn.addEventListener("click", handleUseEncryptedOutput);
+  clearAllBtn.addEventListener("click", handleClearAll);
+
+  // Build the default matrix on page load
+  setMatrixSize(N);
+})();
+
+</script>
+</body>
+</html>
